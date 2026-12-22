@@ -1,8 +1,10 @@
+
 using System.Collections.Generic;
+using Unity.Netcode;
 using UnityEngine;
 
 /// <summary>
-/// Generates ocean tiles around the player.
+/// Generates ocean tiles around the local player's position.
 /// </summary>
 public class OceanGenerator : MonoBehaviour
 {
@@ -20,9 +22,6 @@ public class OceanGenerator : MonoBehaviour
 
     [Header("References")]
     [SerializeField]
-    private Transform player;
-
-    [SerializeField]
     private GameObject tilePrefab;
 
     [Header("Gizmos")]
@@ -38,27 +37,82 @@ public class OceanGenerator : MonoBehaviour
 
     private readonly Dictionary<Vector2Int, GameObject> loadedTiles = new();
 
+    private Transform player;
     private Vector2Int currentPlayerTile;
 
-    /// <summary>
-    /// Number of loaded tiles.
-    /// </summary>
+    private bool isClientInstance;
+    private bool initialized;
+
+    // Number of loaded tiles
     public int TilesLoaded => loadedTiles.Count;
 
     private void Start()
     {
-        Initialize();
+        if (tilePrefab == null)
+        {
+            Debug.LogError("OceanGenerator: Tile Prefab reference missing.");
+            enabled = false;
+            return;
+        }
     }
 
-    /// <summary>
-    /// Initializes the generator.
-    /// </summary>
+    private void Update()
+    {
+        // Only generate ocean on clients
+        if (!isClientInstance)
+        {
+            if (NetworkManager.Singleton == null ||
+                !NetworkManager.Singleton.IsClient)
+                return;
+
+            isClientInstance = true;
+        }
+
+        // Wait until the local player's NetworkObject has spawned
+        if (player == null)
+        {
+            if (!TryGetLocalPlayer())
+                return;
+
+            Initialize();
+            return;
+        }
+
+        Vector2Int newTile = WorldToTile(player.position);
+
+        if (newTile == currentPlayerTile)
+            return;
+
+        currentPlayerTile = newTile;
+
+        GenerateTiles();
+        RemoveDistantTiles();
+    }
+
+    // Finds the local client's player object
+    private bool TryGetLocalPlayer()
+    {
+        NetworkManager networkManager = NetworkManager.Singleton;
+
+        if (networkManager == null || !networkManager.IsClient)
+            return false;
+
+        NetworkObject localPlayer = networkManager.LocalClient?.PlayerObject;
+
+        if (localPlayer == null)
+            return false;
+
+        player = localPlayer.transform;
+        return true;
+    }
+
+
+    // Initializes the generator around the local player
     public void Initialize()
     {
         if (player == null)
         {
-            Debug.LogError("OceanGenerator: Player reference missing.");
-            enabled = false;
+            Debug.LogWarning("OceanGenerator: Waiting for local player.");
             return;
         }
 
@@ -73,25 +127,12 @@ public class OceanGenerator : MonoBehaviour
 
         GenerateTiles();
 
+        initialized = true;
+
         Debug.Log($"Ocean initialized. Spawned {loadedTiles.Count} tiles.");
     }
 
-    private void Update()
-    {
-        Vector2Int newTile = WorldToTile(player.position);
-
-        if (newTile == currentPlayerTile)
-            return;
-
-        currentPlayerTile = newTile;
-
-        GenerateTiles();
-        RemoveDistantTiles();
-    }
-
-    /// <summary>
-    /// Converts world position into tile coordinates.
-    /// </summary>
+    // Converts world position into tile coordinates.
     private Vector2Int WorldToTile(Vector3 worldPosition)
     {
         return new Vector2Int(
@@ -99,9 +140,7 @@ public class OceanGenerator : MonoBehaviour
             Mathf.RoundToInt(worldPosition.z / tileSize));
     }
 
-    /// <summary>
-    /// Generates all required tiles.
-    /// </summary>
+    // Generates all required tiles.
     private void GenerateTiles()
     {
         for (int x = -oceanRadius; x <= oceanRadius; x++)
@@ -127,9 +166,7 @@ public class OceanGenerator : MonoBehaviour
         tilesLoaded = loadedTiles.Count;
     }
 
-    /// <summary>
-    /// Removes tiles outside radius.
-    /// </summary>
+    // Removes tiles outside the generation radius.
     private void RemoveDistantTiles()
     {
         List<Vector2Int> toRemove = new();
@@ -160,9 +197,7 @@ public class OceanGenerator : MonoBehaviour
         tilesLoaded = loadedTiles.Count;
     }
 
-    /// <summary>
-    /// Spawns a tile.
-    /// </summary>
+    // Spawns an ocean tile
     private void SpawnTile(Vector2Int coord)
     {
         Vector3 position = new Vector3(
@@ -179,12 +214,10 @@ public class OceanGenerator : MonoBehaviour
         loadedTiles.Add(coord, tile);
     }
 
-    /// <summary>
-    /// Draws generation gizmos.
-    /// </summary>
+    // Draws generation gizmos
     private void OnDrawGizmosSelected()
     {
-        if (player == null)
+        if (!initialized || player == null)
             return;
 
         Vector3 center = new Vector3(
@@ -228,10 +261,11 @@ public class OceanGenerator : MonoBehaviour
         }
     }
 
+    // Draws a circle gizmo
     private void DrawCircle(
-    Vector3 center,
-    float radius,
-    int segments)
+        Vector3 center,
+        float radius,
+        int segments)
     {
         float angleStep = 360f / segments;
 

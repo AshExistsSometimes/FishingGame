@@ -137,7 +137,7 @@ public class WeatherController : MonoBehaviour
         UpdateWindMovement();
     }
 
-    // Advances the time of day based on the configured day length.
+    // Advances the time of day based on the configured day length
     private void UpdateDayNightCycle()
     {
         if (CyclePaused || DayLengthMinutes <= 0f)
@@ -150,7 +150,7 @@ public class WeatherController : MonoBehaviour
         timeOfDay = Mathf.Repeat(timeOfDay, 24f);
     }
 
-    // Rotates the directional light through 180 degrees over one full day.
+    // Rotates the directional light through 180 degrees over one full day
     private void UpdateDirectionalLightRotation()
     {
         if (DirectionalLight == null)
@@ -164,7 +164,7 @@ public class WeatherController : MonoBehaviour
             0f);
     }
 
-    // Smoothly transitions visual wind direction and strength independently.
+    // Smoothly transitions visual wind direction and strength independently
     private void UpdateWindMovement()
     {
         if (windManager == null)
@@ -186,20 +186,20 @@ public class WeatherController : MonoBehaviour
         }
         else
         {
-            // Smoothly transition direction without angle wrapping issues.
+            // Smoothly transition direction without angle wrapping issues
             visualWindAngle = Mathf.MoveTowardsAngle(
                 visualWindAngle,
                 targetAngle,
                 visualDirectionTransitionSpeed * Time.deltaTime);
 
-            // Smoothly transition strength without overshooting.
+            // Smoothly transition strength without overshooting
             visualWindStrength = Mathf.MoveTowards(
                 visualWindStrength,
                 targetStrength,
                 visualStrengthTransitionSpeed * Time.deltaTime);
         }
 
-        // Reconstruct the visual wind vector from its interpolated direction and strength.
+        // Reconstruct the visual wind vector from its interpolated direction and strength
         float radians = visualWindAngle * Mathf.Deg2Rad;
 
         Vector2 visualWindVector = new Vector2(
@@ -232,7 +232,7 @@ public class WeatherController : MonoBehaviour
         }
     }
 
-    // Changes the active weather and transitions to its preset.
+    // Changes the active weather and transitions to its preset
     public void SwitchToWeather(WeatherPreset preset, float transitionDuration = -1f)
     {
         if (preset == null)
@@ -274,7 +274,7 @@ public class WeatherController : MonoBehaviour
             TransitionWeather(startingState, preset, duration));
     }
 
-    // Sets the current time of day in hours.
+    // Sets the current time of day in hours
     public void SetTimeOfDay(float value)
     {
         timeOfDay = Mathf.Clamp(value, 0f, 24f);
@@ -285,19 +285,18 @@ public class WeatherController : MonoBehaviour
             ApplyState(EvaluatePreset(CurrentWeather));
     }
 
-    // Pauses or resumes the day/night cycle.
+    // Pauses or resumes the day/night cycle
     public void SetCyclePaused(bool paused)
     {
         CyclePaused = paused;
     }
 
-    // Returns the normalised time used to evaluate gradients and curves.
     private float GetGradientTime()
     {
         return timeOfDay / 24f;
     }
 
-    // Calculates daylight intensity based on the current time of day.
+    // Calculates daylight intensity based on the current time of day
     private float GetDaylightIntensity()
     {
         if (timeOfDay < 6f)
@@ -309,7 +308,7 @@ public class WeatherController : MonoBehaviour
         return Mathf.SmoothStep(1f, 0f, (timeOfDay - 18f) / 6f);
     }
 
-    // Evaluates a weather preset using the current time of day.
+    // Evaluates a weather preset using the current time of day
     private WeatherState EvaluatePreset(WeatherPreset preset)
     {
         float gradientTime = GetGradientTime();
@@ -346,7 +345,7 @@ public class WeatherController : MonoBehaviour
         return state;
     }
 
-    // Smoothly transitions between two weather configurations.
+    // Smoothly transitions between two weather configurations
     private IEnumerator TransitionWeather(
         WeatherState startingState,
         WeatherPreset targetPreset,

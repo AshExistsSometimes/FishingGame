@@ -82,8 +82,8 @@ Material:
     - _threshold: 0.16
     m_Colors:
     - _Deep_Color: {r: 0.09411765, g: 0.22352941, b: 0.34117648, a: 1}
-    - _Foam_Color: {r: 0.989165, g: 0.98939323, b: 0.98990685, a: 1}
+    - _Foam_Color: {r: 0.97442764, g: 0.9749664, b: 0.97617847, a: 1}
     - _Shallow_Color: {r: 0.16078432, g: 0.3882353, b: 0.4509804, a: 1}
-    - _Wave_Speed: {r: 0.07070315, g: 0.08213198, b: 0, a: 0}
+    - _Wave_Speed: {r: 0.30354208, g: -0.120095484, b: 0, a: 0}
     - _Whitecap_Colour: {r: 1, g: 1, b: 1, a: 0}
   m_BuildTextureStacks: []

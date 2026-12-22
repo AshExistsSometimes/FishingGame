@@ -135,9 +135,7 @@ public class EventDirector : MonoBehaviour
             StopCoroutine(weatherRoutine);
     }
 
-    /// <summary>
-    /// Updates the Inspector countdown using the next scheduled switch time.
-    /// </summary>
+    // Updates the Inspector countdown using the next scheduled switch time
     private void UpdateCountdown()
     {
         if (nextSwitchTime < 0f)
@@ -149,9 +147,7 @@ public class EventDirector : MonoBehaviour
         timeUntilNextSwitch = Mathf.Max(0f, nextSwitchTime - Time.time);
     }
 
-    /// <summary>
-    /// Repeatedly waits for a random interval and selects weather.
-    /// </summary>
+    // Repeatedly waits for a random interval and selects weather
     private IEnumerator WeatherRoutine()
     {
         while (true)
@@ -183,9 +179,7 @@ public class EventDirector : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Selects weather using the current daytime/nighttime probabilities.
-    /// </summary>
+    // Selects weather using the current daytime/nighttime probabilities
     private WeatherEntry SelectRandomWeather()
     {
         List<WeatherEntry> eligibleEntries = GetEligibleEntries();
@@ -212,9 +206,7 @@ public class EventDirector : MonoBehaviour
         return GetDefaultEntry();
     }
 
-    /// <summary>
-    /// Returns all weather entries permitted at the current time.
-    /// </summary>
+    // Returns all weather entries permitted at the current time
     private List<WeatherEntry> GetEligibleEntries()
     {
         List<WeatherEntry> eligibleEntries = new List<WeatherEntry>();
@@ -235,9 +227,7 @@ public class EventDirector : MonoBehaviour
         return eligibleEntries;
     }
 
-    /// <summary>
-    /// Finds the default weather entry permitted at the current time.
-    /// </summary>
+    // Finds the default weather entry permitted at the current time
     private WeatherEntry GetDefaultEntry()
     {
         foreach (WeatherEntry entry in weatherEntries)
@@ -256,9 +246,6 @@ public class EventDirector : MonoBehaviour
         return null;
     }
 
-    /// <summary>
-    /// Applies a selected weather entry and invokes its events.
-    /// </summary>
     private void ApplyWeather(WeatherEntry entry)
     {
         if (entry == null || entry.Preset == null || weatherController == null)
@@ -281,9 +268,6 @@ public class EventDirector : MonoBehaviour
         CurrentEntry.OnWeatherStart?.Invoke();
     }
 
-    /// <summary>
-    /// Updates weather availability when the day/night state changes.
-    /// </summary>
     public void SetIsNight(bool isNight)
     {
         if (IsNight == isNight)
@@ -312,19 +296,14 @@ public class EventDirector : MonoBehaviour
             Debug.LogWarning("No eligible weather was found for the current time.", this);
     }
 
-    /// <summary>
-    /// Updates the time of day on the WeatherController.
-    /// </summary>
+
     public void SetTimeOfDay(float timeOfDay)
     {
         if (weatherController != null)
             weatherController.SetTimeOfDay(timeOfDay);
     }
 
-    /// <summary>
-    /// Allows other scripts to manually select a weather preset.
-    /// This bypasses random selection and time restrictions.
-    /// </summary>
+
     public void SwitchToWeather(WeatherPreset preset)
     {
         if (preset == null || weatherController == null)

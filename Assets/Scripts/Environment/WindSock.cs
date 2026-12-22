@@ -31,9 +31,6 @@ public class WindSock : MonoBehaviour
         UpdateDirection();
     }
 
-    /// <summary>
-    /// Points the wind sock in the direction the wind is travelling.
-    /// </summary>
     private void UpdateDirection()
     {
         float radians = windManager.WindAngle * Mathf.Deg2Rad;
