@@ -1,0 +1,89 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-1734811394785860108
+MonoBehaviour:
+  m_ObjectHideFlags: 11
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0353a89b1f911e48b9e16bdc9f2e058, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  version: 7
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_Ocean
+  m_Shader: {fileID: -6465566751694194690, guid: 14b90a5ef886da246942eb71a5c70079,
+    type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 2
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - unity_Lightmaps:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - unity_LightmapsInd:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - unity_ShadowMasks:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Depth_Fade: 3.55
+    - _Foam_Depth: 0.75
+    - _Foam_Noise_Scale: 6
+    - _Foam_Pixel_density: 20
+    - _Foam_Ripple_Speed: 0.3
+    - _Gradient_Noise_scale: 2.44
+    - _HeightRemap: -3.5
+    - _Large_Noise_Scale: 0.2
+    - _Makeitcalmer: 0.08
+    - _QueueControl: 0
+    - _QueueOffset: 0
+    - _Valley_Noise_Intensity: 0.1
+    - _Valley_Noise_Scale: 3.64
+    - _Voronoi_Angle_Offset: 1.95
+    - _Voronoi_Angle_Offset_SPeed: 0.36
+    - _Voronoi_Angle_Offset_Speed: 0.2
+    - _Voronoi_Cell_Density: 0.6
+    - _Wave_Depth_Intensity: 0.103
+    - _Wave_Height: 3.44
+    - _Wave_Height_Intensity: 0.758
+    - _Wave_Intensity: 0.2
+    - _Wave_Peak_Division: 0.4
+    - _Wave_Peak_Saturation: 0.8
+    - _Wave_Size: 0.04
+    - _Whitecap_Height_Threshold: 1.08
+    - _Whitecap_Noise_Speed: 2
+    - _Whitecap_Pixel_Density: 35
+    - _Whitecap_Softness: 1.8
+    - _threshold: 0.16
+    m_Colors:
+    - _Deep_Color: {r: 0.09411765, g: 0.22352941, b: 0.34117648, a: 1}
+    - _Foam_Color: {r: 0.989165, g: 0.98939323, b: 0.98990685, a: 1}
+    - _Shallow_Color: {r: 0.16078432, g: 0.3882353, b: 0.4509804, a: 1}
+    - _Wave_Speed: {r: 0.07070315, g: 0.08213198, b: 0, a: 0}
+    - _Whitecap_Colour: {r: 1, g: 1, b: 1, a: 0}
+  m_BuildTextureStacks: []

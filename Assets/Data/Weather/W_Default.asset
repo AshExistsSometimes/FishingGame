@@ -1,0 +1,314 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 758a979c808511e43be7b4a49dd543e6, type: 3}
+  m_Name: W_Default
+  m_EditorClassIdentifier: 
+  TransitionDuration: 10
+  MinMaxWindSpeed: {x: 3, y: 5}
+  UseFog: 1
+  FogMode: 3
+  DaytimeFogDensity: 0.001
+  NighttimeFogDensity: 0.005
+  FogColour:
+    serializedVersion: 2
+    key0: {r: 0, g: 0, b: 0, a: 1}
+    key1: {r: 1, g: 0.60784316, b: 0.41960785, a: 1}
+    key2: {r: 0.85490197, g: 0.9843137, b: 1, a: 0}
+    key3: {r: 0.85490197, g: 0.9843137, b: 1, a: 0}
+    key4: {r: 1, g: 0.60967034, b: 0.4198113, a: 0}
+    key5: {r: 0, g: 0, b: 0, a: 0}
+    key6: {r: 0, g: 0, b: 0, a: 0}
+    key7: {r: 0, g: 0, b: 0, a: 0}
+    ctime0: 11951
+    ctime1: 16384
+    ctime2: 21010
+    ctime3: 44525
+    ctime4: 49151
+    ctime5: 53585
+    ctime6: 0
+    ctime7: 0
+    atime0: 0
+    atime1: 65535
+    atime2: 0
+    atime3: 0
+    atime4: 0
+    atime5: 0
+    atime6: 0
+    atime7: 0
+    m_Mode: 0
+    m_ColorSpace: -1
+    m_NumColorKeys: 6
+    m_NumAlphaKeys: 2
+  DirectionalLightColour:
+    serializedVersion: 2
+    key0: {r: 0, g: 0, b: 0, a: 1}
+    key1: {r: 1, g: 0.60784316, b: 0.41960785, a: 1}
+    key2: {r: 0.85490197, g: 0.9843137, b: 1, a: 0}
+    key3: {r: 0.85490197, g: 0.9843137, b: 1, a: 0}
+    key4: {r: 1, g: 0.60967034, b: 0.4198113, a: 0}
+    key5: {r: 0, g: 0, b: 0, a: 0}
+    key6: {r: 0, g: 0, b: 0, a: 0}
+    key7: {r: 0, g: 0, b: 0, a: 0}
+    ctime0: 11951
+    ctime1: 16384
+    ctime2: 21010
+    ctime3: 44525
+    ctime4: 49151
+    ctime5: 53585
+    ctime6: 0
+    ctime7: 0
+    atime0: 0
+    atime1: 65535
+    atime2: 0
+    atime3: 0
+    atime4: 0
+    atime5: 0
+    atime6: 0
+    atime7: 0
+    m_Mode: 0
+    m_ColorSpace: -1
+    m_NumColorKeys: 6
+    m_NumAlphaKeys: 2
+  DirectionalLightIntensity:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0.6
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.23390198
+      value: 0.796257
+      inSlope: -0.021355
+      outSlope: -0.021355
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.91600853
+      outWeight: 0.51206434
+    - serializedVersion: 3
+      time: 0.5
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.74194336
+      value: 0.81500244
+      inSlope: -0.05119548
+      outSlope: -0.05119548
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.69105124
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0.6
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  WaveHeight: 0.758
+  WaveDepth: 0.103
+  FoamColour:
+    serializedVersion: 2
+    key0: {r: 0, g: 0, b: 0, a: 1}
+    key1: {r: 1, g: 1, b: 1, a: 1}
+    key2: {r: 0.92577124, g: 0.927335, b: 0.93085337, a: 0}
+    key3: {r: 0, g: 0, b: 0, a: 0}
+    key4: {r: 0, g: 0, b: 0, a: 0}
+    key5: {r: 0, g: 0, b: 0, a: 0}
+    key6: {r: 0, g: 0, b: 0, a: 0}
+    key7: {r: 0, g: 0, b: 0, a: 0}
+    ctime0: 10987
+    ctime1: 16384
+    ctime2: 49151
+    ctime3: 53777
+    ctime4: 0
+    ctime5: 0
+    ctime6: 0
+    ctime7: 0
+    atime0: 0
+    atime1: 65535
+    atime2: 0
+    atime3: 0
+    atime4: 0
+    atime5: 0
+    atime6: 0
+    atime7: 0
+    m_Mode: 0
+    m_ColorSpace: -1
+    m_NumColorKeys: 4
+    m_NumAlphaKeys: 2
+  ShallowColour:
+    serializedVersion: 2
+    key0: {r: 0.11412141, g: 0.11276256, b: 0.13207549, a: 1}
+    key1: {r: 0.16078432, g: 0.3882353, b: 0.4509804, a: 1}
+    key2: {r: 0.16078432, g: 0.3882353, b: 0.4509804, a: 0}
+    key3: {r: 0.125979, g: 0.17492642, b: 0.1792453, a: 0}
+    key4: {r: 0.11372549, g: 0.11372549, b: 0.13333334, a: 0}
+    key5: {r: 0, g: 0, b: 0, a: 0}
+    key6: {r: 0, g: 0, b: 0, a: 0}
+    key7: {r: 0, g: 0, b: 0, a: 0}
+    ctime0: 9638
+    ctime1: 16384
+    ctime2: 44911
+    ctime3: 49151
+    ctime4: 55319
+    ctime5: 0
+    ctime6: 0
+    ctime7: 0
+    atime0: 0
+    atime1: 65535
+    atime2: 0
+    atime3: 0
+    atime4: 0
+    atime5: 0
+    atime6: 0
+    atime7: 0
+    m_Mode: 0
+    m_ColorSpace: -1
+    m_NumColorKeys: 5
+    m_NumAlphaKeys: 2
+  DeepColour:
+    serializedVersion: 2
+    key0: {r: 0, g: 0, b: 0, a: 1}
+    key1: {r: 0.09411765, g: 0.22352941, b: 0.34117648, a: 1}
+    key2: {r: 0.09411765, g: 0.22352941, b: 0.34117648, a: 0}
+    key3: {r: 0.09411765, g: 0.22352941, b: 0.34117648, a: 0}
+    key4: {r: 0, g: 0, b: 0, a: 0}
+    key5: {r: 0, g: 0, b: 0, a: 0}
+    key6: {r: 0, g: 0, b: 0, a: 0}
+    key7: {r: 0, g: 0, b: 0, a: 0}
+    ctime0: 0
+    ctime1: 16384
+    ctime2: 32768
+    ctime3: 49151
+    ctime4: 64957
+    ctime5: 0
+    ctime6: 0
+    ctime7: 0
+    atime0: 0
+    atime1: 65535
+    atime2: 0
+    atime3: 0
+    atime4: 0
+    atime5: 0
+    atime6: 0
+    atime7: 0
+    m_Mode: 0
+    m_ColorSpace: -1
+    m_NumColorKeys: 5
+    m_NumAlphaKeys: 2
+  CloudDensity: 0.8
+  SkyColour1:
+    serializedVersion: 2
+    key0: {r: 0, g: 0, b: 0, a: 1}
+    key1: {r: 1, g: 0.60784316, b: 0.41960785, a: 1}
+    key2: {r: 0.16078432, g: 0.68235296, b: 0.83137256, a: 0}
+    key3: {r: 0.16078432, g: 0.68235296, b: 0.83137256, a: 0}
+    key4: {r: 1, g: 0.60967034, b: 0.4198113, a: 0}
+    key5: {r: 0, g: 0, b: 0, a: 0}
+    key6: {r: 0, g: 0, b: 0, a: 0}
+    key7: {r: 0, g: 0, b: 0, a: 0}
+    ctime0: 11951
+    ctime1: 16384
+    ctime2: 21010
+    ctime3: 44525
+    ctime4: 49151
+    ctime5: 53585
+    ctime6: 0
+    ctime7: 0
+    atime0: 0
+    atime1: 65535
+    atime2: 0
+    atime3: 0
+    atime4: 0
+    atime5: 0
+    atime6: 0
+    atime7: 0
+    m_Mode: 0
+    m_ColorSpace: -1
+    m_NumColorKeys: 6
+    m_NumAlphaKeys: 2
+  SkyColour2:
+    serializedVersion: 2
+    key0: {r: 0, g: 0, b: 0, a: 1}
+    key1: {r: 1, g: 0.60784316, b: 0.41960785, a: 1}
+    key2: {r: 0.85490197, g: 0.9843137, b: 1, a: 0}
+    key3: {r: 0.85490197, g: 0.9843137, b: 1, a: 0}
+    key4: {r: 1, g: 0.60967034, b: 0.4198113, a: 0}
+    key5: {r: 0, g: 0, b: 0, a: 0}
+    key6: {r: 0, g: 0, b: 0, a: 0}
+    key7: {r: 0, g: 0, b: 0, a: 0}
+    ctime0: 11951
+    ctime1: 16384
+    ctime2: 21010
+    ctime3: 44525
+    ctime4: 49151
+    ctime5: 53585
+    ctime6: 0
+    ctime7: 0
+    atime0: 0
+    atime1: 65535
+    atime2: 0
+    atime3: 0
+    atime4: 0
+    atime5: 0
+    atime6: 0
+    atime7: 0
+    m_Mode: 0
+    m_ColorSpace: -1
+    m_NumColorKeys: 6
+    m_NumAlphaKeys: 2
+  CloudColour:
+    serializedVersion: 2
+    key0: {r: 0.09433961, g: 0.09433961, b: 0.09433961, a: 1}
+    key1: {r: 1, g: 0.7800867, b: 0.6745283, a: 1}
+    key2: {r: 1, g: 1, b: 1, a: 0}
+    key3: {r: 1, g: 0.8632076, b: 0.89031214, a: 0}
+    key4: {r: 1, g: 0.559494, b: 0.5518868, a: 0}
+    key5: {r: 0.09411765, g: 0.09411765, b: 0.09411765, a: 0}
+    key6: {r: 0, g: 0, b: 0, a: 0}
+    key7: {r: 0, g: 0, b: 0, a: 0}
+    ctime0: 11951
+    ctime1: 16384
+    ctime2: 21010
+    ctime3: 44525
+    ctime4: 49151
+    ctime5: 53585
+    ctime6: 0
+    ctime7: 0
+    atime0: 0
+    atime1: 65535
+    atime2: 0
+    atime3: 0
+    atime4: 0
+    atime5: 0
+    atime6: 0
+    atime7: 0
+    m_Mode: 0
+    m_ColorSpace: -1
+    m_NumColorKeys: 6
+    m_NumAlphaKeys: 2
