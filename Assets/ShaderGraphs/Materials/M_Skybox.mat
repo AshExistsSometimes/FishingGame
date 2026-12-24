@@ -39,11 +39,11 @@ Material:
     - _Cloud_Speed: 0.174
     - _Pixel_Density: 8
     m_Colors:
-    - _Cloud_Color: {r: 1, g: 0.96124285, b: 0.9689223, a: 1}
-    - _Cloud_Speed: {r: 0.4856673, g: -0.19215277, b: 0, a: 0}
+    - _Cloud_Color: {r: 0.31766814, g: 0.2089616, b: 0.20708433, a: 1}
+    - _Cloud_Speed: {r: -0.308222, g: 0.0808121, b: 0, a: 0}
     - _Cloud_Speed_1: {r: 0.2, g: 0.2, b: 0, a: 0}
-    - _Skybox_Colour_1: {r: 0.16078432, g: 0.68235296, b: 0.83137256, a: 1}
-    - _Skybox_Colour_2: {r: 0.85490197, g: 0.9843137, b: 1, a: 1}
+    - _Skybox_Colour_1: {r: 0.24677652, g: 0.15045232, b: 0.10359958, a: 1}
+    - _Skybox_Colour_2: {r: 0.24677652, g: 0.15045232, b: 0.10359958, a: 1}
   m_BuildTextureStacks: []
 --- !u!114 &7987409003651546792
 MonoBehaviour:

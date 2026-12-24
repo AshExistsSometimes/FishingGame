@@ -1,3 +1,4 @@
+
 using System;
 using System.Collections;
 using UnityEngine;
@@ -42,6 +43,7 @@ public class WeatherController : MonoBehaviour
     [Tooltip("Calculated wave movement vector. X and Y represent world X and Z.")]
     [SerializeField] private Vector2 waveSpeed;
 
+    public float CurrentWaveHeight => currentState.WaveHeight;
     public Vector2 CloudDirection => cloudSpeed;
     public Vector2 WaveDirection => waveSpeed;
 
@@ -79,6 +81,7 @@ public class WeatherController : MonoBehaviour
     private float visualWindStrength;
 
     private bool windMovementInitialized;
+    private bool networkTimeAuthority;
 
     private struct WeatherState
     {
@@ -137,9 +140,20 @@ public class WeatherController : MonoBehaviour
         UpdateWindMovement();
     }
 
+    // Prevents clients from independently advancing networked time
+    public void SetNetworkTimeAuthority(bool enabled)
+    {
+        networkTimeAuthority = enabled;
+    }
+
     // Advances the time of day based on the configured day length
     private void UpdateDayNightCycle()
     {
+        if (networkTimeAuthority &&
+            Unity.Netcode.NetworkManager.Singleton != null &&
+            !Unity.Netcode.NetworkManager.Singleton.IsServer)
+            return;
+
         if (CyclePaused || DayLengthMinutes <= 0f)
             return;
 
@@ -176,30 +190,25 @@ public class WeatherController : MonoBehaviour
         float targetAngle = windManager.WindAngle;
         float targetStrength = windManager.WindStrength;
 
-        // Initialise visual wind directly to the actual wind.
         if (!windMovementInitialized)
         {
             visualWindAngle = targetAngle;
             visualWindStrength = targetStrength;
-
             windMovementInitialized = true;
         }
         else
         {
-            // Smoothly transition direction without angle wrapping issues
             visualWindAngle = Mathf.MoveTowardsAngle(
                 visualWindAngle,
                 targetAngle,
                 visualDirectionTransitionSpeed * Time.deltaTime);
 
-            // Smoothly transition strength without overshooting
             visualWindStrength = Mathf.MoveTowards(
                 visualWindStrength,
                 targetStrength,
                 visualStrengthTransitionSpeed * Time.deltaTime);
         }
 
-        // Reconstruct the visual wind vector from its interpolated direction and strength
         float radians = visualWindAngle * Mathf.Deg2Rad;
 
         Vector2 visualWindVector = new Vector2(
@@ -213,22 +222,14 @@ public class WeatherController : MonoBehaviour
         {
             OceanMaterial.SetVector(
                 "_Wave_Speed",
-                new Vector4(
-                    waveSpeed.x,
-                    waveSpeed.y,
-                    0f,
-                    0f));
+                new Vector4(waveSpeed.x, waveSpeed.y, 0f, 0f));
         }
 
         if (SkyMaterial != null)
         {
             SkyMaterial.SetVector(
                 "_Cloud_Speed",
-                new Vector4(
-                    cloudSpeed.x,
-                    cloudSpeed.y,
-                    0f,
-                    0f));
+                new Vector4(cloudSpeed.x, cloudSpeed.y, 0f, 0f));
         }
     }
 
@@ -257,7 +258,6 @@ public class WeatherController : MonoBehaviour
             OnWeatherEnded?.Invoke(previousWeather);
 
         CurrentWeather = preset;
-
         OnWeatherStarted?.Invoke(preset);
 
         float duration = transitionDuration >= 0f
@@ -274,10 +274,36 @@ public class WeatherController : MonoBehaviour
             TransitionWeather(startingState, preset, duration));
     }
 
+    // Applies a networked weather change, optionally skipping its transition
+    public void ApplyNetworkWeather(WeatherPreset preset, bool instant)
+    {
+        if (preset == null)
+            return;
+
+        if (instant)
+        {
+            if (transitionRoutine != null)
+            {
+                StopCoroutine(transitionRoutine);
+                transitionRoutine = null;
+            }
+
+            if (CurrentWeather != null && CurrentWeather != preset)
+                OnWeatherEnded?.Invoke(CurrentWeather);
+
+            CurrentWeather = preset;
+            ApplyState(EvaluatePreset(preset));
+            OnWeatherStarted?.Invoke(preset);
+            return;
+        }
+
+        SwitchToWeather(preset);
+    }
+
     // Sets the current time of day in hours
     public void SetTimeOfDay(float value)
     {
-        timeOfDay = Mathf.Clamp(value, 0f, 24f);
+        timeOfDay = Mathf.Repeat(value, 24f);
 
         UpdateDirectionalLightRotation();
 
@@ -358,7 +384,6 @@ public class WeatherController : MonoBehaviour
             elapsed += Time.deltaTime;
 
             float progress = Mathf.Clamp01(elapsed / duration);
-
             WeatherState targetState = EvaluatePreset(targetPreset);
 
             WeatherState blendedState = LerpState(
@@ -372,11 +397,10 @@ public class WeatherController : MonoBehaviour
         }
 
         ApplyState(EvaluatePreset(targetPreset));
-
         transitionRoutine = null;
     }
 
-    // Interpolates every weather property.
+    // Interpolates every weather property
     private WeatherState LerpState(
         WeatherState from,
         WeatherState to,
@@ -413,8 +437,7 @@ public class WeatherController : MonoBehaviour
         return result;
     }
 
-    // Applies weather settings to Unity fog, lighting and materials.
-    // Wind movement is updated separately.
+    // Applies weather settings to Unity fog, lighting and materials
     private void ApplyState(WeatherState state)
     {
         currentState = state;

@@ -2,6 +2,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -61,13 +62,26 @@ public class EventDirector : MonoBehaviour
 
     public WeatherEntry CurrentEntry { get; private set; }
 
+    public int CurrentWeatherIndex
+    {
+        get
+        {
+            if (CurrentEntry == null)
+                return -1;
+
+            return weatherEntries.IndexOf(CurrentEntry);
+        }
+    }
+
     private Coroutine weatherRoutine;
     private float nextSwitchTime = -1f;
 
     private void OnValidate()
     {
         MinimumWeatherInterval = Mathf.Max(0f, MinimumWeatherInterval);
-        MaximumWeatherInterval = Mathf.Max(MinimumWeatherInterval, MaximumWeatherInterval);
+        MaximumWeatherInterval = Mathf.Max(
+            MinimumWeatherInterval,
+            MaximumWeatherInterval);
 
         if (weatherEntries == null)
             return;
@@ -106,6 +120,9 @@ public class EventDirector : MonoBehaviour
             return;
         }
 
+        if (!IsServerAuthority())
+            return;
+
         IsNight = weatherController.IsNight;
 
         WeatherEntry defaultEntry = GetDefaultEntry();
@@ -123,16 +140,29 @@ public class EventDirector : MonoBehaviour
 
     private void Update()
     {
-        UpdateCountdown();
+        if (weatherController == null)
+            return;
 
-        if (weatherController != null)
-            SetIsNight(weatherController.IsNight);
+        if (!IsServerAuthority())
+            return;
+
+        UpdateCountdown();
+        SetIsNight(weatherController.IsNight);
     }
 
     private void OnDestroy()
     {
         if (weatherRoutine != null)
             StopCoroutine(weatherRoutine);
+    }
+
+    // Determines whether this instance is allowed to select weather
+    private bool IsServerAuthority()
+    {
+        if (NetworkManager.Singleton == null)
+            return true;
+
+        return NetworkManager.Singleton.IsServer;
     }
 
     // Updates the Inspector countdown using the next scheduled switch time
@@ -246,8 +276,12 @@ public class EventDirector : MonoBehaviour
         return null;
     }
 
+    // Applies a selected weather entry on the server
     private void ApplyWeather(WeatherEntry entry)
     {
+        if (!IsServerAuthority())
+            return;
+
         if (entry == null || entry.Preset == null || weatherController == null)
             return;
 
@@ -268,8 +302,50 @@ public class EventDirector : MonoBehaviour
         CurrentEntry.OnWeatherStart?.Invoke();
     }
 
+    // Applies a weather entry received from the server
+    public void ApplyNetworkWeatherIndex(int index, bool instant)
+    {
+        if (IsServerAuthority())
+            return;
+
+        if (index < 0 || index >= weatherEntries.Count)
+        {
+            Debug.LogWarning(
+                $"Received invalid weather entry index: {index}.",
+                this);
+
+            return;
+        }
+
+        WeatherEntry entry = weatherEntries[index];
+
+        if (entry == null || entry.Preset == null || weatherController == null)
+            return;
+
+        if (CurrentEntry == entry)
+            return;
+
+        if (CurrentEntry != null)
+            CurrentEntry.OnWeatherStop?.Invoke();
+
+        CurrentEntry = entry;
+
+        currentWeatherName = string.IsNullOrEmpty(entry.WeatherName)
+            ? entry.Preset.name
+            : entry.WeatherName;
+
+        IsNight = weatherController.IsNight;
+
+        weatherController.ApplyNetworkWeather(entry.Preset, instant);
+
+        CurrentEntry.OnWeatherStart?.Invoke();
+    }
+
     public void SetIsNight(bool isNight)
     {
+        if (!IsServerAuthority())
+            return;
+
         if (IsNight == isNight)
             return;
 
@@ -293,19 +369,25 @@ public class EventDirector : MonoBehaviour
         if (replacement != null)
             ApplyWeather(replacement);
         else
-            Debug.LogWarning("No eligible weather was found for the current time.", this);
+            Debug.LogWarning(
+                "No eligible weather was found for the current time.",
+                this);
     }
-
 
     public void SetTimeOfDay(float timeOfDay)
     {
+        if (!IsServerAuthority())
+            return;
+
         if (weatherController != null)
             weatherController.SetTimeOfDay(timeOfDay);
     }
 
-
     public void SwitchToWeather(WeatherPreset preset)
     {
+        if (!IsServerAuthority())
+            return;
+
         if (preset == null || weatherController == null)
             return;
 

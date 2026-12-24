@@ -1,5 +1,6 @@
 
 using System.Collections;
+using Unity.Netcode;
 using UnityEngine;
 
 public class WindManager : MonoBehaviour
@@ -96,6 +97,7 @@ public class WindManager : MonoBehaviour
 
     private bool isDirectionTransitioning;
     private bool isStrengthTransitioning;
+    private bool networkClientMode;
 
     private float directionStartAngle;
     private float targetWindAngle;
@@ -136,28 +138,48 @@ public class WindManager : MonoBehaviour
         {
             weatherController.OnWeatherStarted += OnWeatherStarted;
 
-            if (weatherController.CurrentWeather != null)
+            if (weatherController.CurrentWeather != null &&
+                IsServerAuthority())
+            {
                 SetWindRange(weatherController.CurrentWeather.MinMaxWindSpeed);
+            }
         }
 
-        directionRoutine = StartCoroutine(DirectionRoutine());
-        strengthRoutine = StartCoroutine(StrengthRoutine());
+        if (IsServerAuthority())
+        {
+            directionRoutine = StartCoroutine(DirectionRoutine());
+            strengthRoutine = StartCoroutine(StrengthRoutine());
+        }
+        else
+        {
+            networkClientMode = true;
+        }
     }
 
     private void Update()
     {
+        if (networkClientMode)
+            return;
+
+        if (!IsServerAuthority())
+            return;
+
         UpdateWindDirection();
         ClampWindStrength();
 
         if (TimeUntilNextDirectionChange > 0f)
+        {
             TimeUntilNextDirectionChange = Mathf.Max(
                 0f,
                 TimeUntilNextDirectionChange - Time.deltaTime);
+        }
 
         if (TimeUntilNextStrengthChange > 0f)
+        {
             TimeUntilNextStrengthChange = Mathf.Max(
                 0f,
                 TimeUntilNextStrengthChange - Time.deltaTime);
+        }
     }
 
     private void OnDestroy()
@@ -169,22 +191,30 @@ public class WindManager : MonoBehaviour
             Instance = null;
     }
 
-    /// <summary>
-    /// Updates the wind range when a new weather preset becomes active.
-    /// </summary>
+    // Determines whether this instance is allowed to generate wind
+    private bool IsServerAuthority()
+    {
+        if (NetworkManager.Singleton == null)
+            return true;
+
+        return NetworkManager.Singleton.IsServer;
+    }
+
+    // Updates the wind range when a new weather preset becomes active
     private void OnWeatherStarted(WeatherPreset preset)
     {
-        if (preset == null)
+        if (!IsServerAuthority() || preset == null)
             return;
 
         SetWindRange(preset.MinMaxWindSpeed);
     }
 
-    /// <summary>
-    /// Sets the target wind strength range and smoothly transitions into it.
-    /// </summary>
+    // Sets the target wind strength range and smoothly transitions into it
     public void SetWindRange(Vector2 range)
     {
+        if (!IsServerAuthority())
+            return;
+
         range.x = Mathf.Max(0f, range.x);
         range.y = Mathf.Max(range.x, range.y);
 
@@ -197,11 +227,12 @@ public class WindManager : MonoBehaviour
         StartWindTransition(range, targetStrength, duration);
     }
 
-    /// <summary>
-    /// Sets a direction target and enables an external direction override.
-    /// </summary>
+    // Sets a direction target and enables an external direction override
     public void SetWindDirection(float angle)
     {
+        if (!IsServerAuthority())
+            return;
+
         HasDirectionOverride = true;
 
         float duration = Random.Range(
@@ -211,17 +242,41 @@ public class WindManager : MonoBehaviour
         StartDirectionTransition(angle, duration);
     }
 
-    /// <summary>
-    /// Releases an external direction override and resumes random direction changes.
-    /// </summary>
+    // Releases an external direction override and resumes random direction changes
     public void ClearWindDirectionOverride()
     {
+        if (!IsServerAuthority())
+            return;
+
         HasDirectionOverride = false;
     }
 
-    /// <summary>
-    /// Starts a smooth transition towards a new direction.
-    /// </summary>
+    // Applies wind values received from the server
+    public void ApplyNetworkState(
+        float angle,
+        float strength,
+        Vector2 range,
+        bool directionOverride)
+    {
+        if (IsServerAuthority())
+            return;
+
+        networkClientMode = true;
+
+        range.x = Mathf.Max(0f, range.x);
+        range.y = Mathf.Max(range.x, range.y);
+
+        MinMaxWindSpeed = range;
+        WindAngle = Mathf.Repeat(angle, 360f);
+        WindStrength = Mathf.Clamp(strength, range.x, range.y);
+        HasDirectionOverride = directionOverride;
+
+        targetWindAngle = WindAngle;
+        isDirectionTransitioning = false;
+        isStrengthTransitioning = false;
+    }
+
+    // Starts a smooth transition towards a new direction
     private void SetDirectionTarget(float angle)
     {
         float duration = Random.Range(
@@ -231,9 +286,7 @@ public class WindManager : MonoBehaviour
         StartDirectionTransition(angle, duration);
     }
 
-    /// <summary>
-    /// Begins a timed direction transition from the current angle.
-    /// </summary>
+    // Begins a timed direction transition from the current angle
     private void StartDirectionTransition(float angle, float duration)
     {
         targetWindAngle = Mathf.Repeat(angle, 360f);
@@ -254,9 +307,7 @@ public class WindManager : MonoBehaviour
         isDirectionTransitioning = true;
     }
 
-    /// <summary>
-    /// Smoothly interpolates the wind direction without changing wind strength.
-    /// </summary>
+    // Smoothly interpolates the wind direction without changing wind strength
     private void UpdateWindDirection()
     {
         if (!isDirectionTransitioning)
@@ -283,9 +334,7 @@ public class WindManager : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Keeps wind strength inside the current interpolated range.
-    /// </summary>
+    // Keeps wind strength inside the current interpolated range
     private void ClampWindStrength()
     {
         WindStrength = Mathf.Clamp(
@@ -294,9 +343,7 @@ public class WindManager : MonoBehaviour
             MinMaxWindSpeed.y);
     }
 
-    /// <summary>
-    /// Periodically selects a new random direction within the configured angle range.
-    /// </summary>
+    // Periodically selects a new random direction within the configured angle range
     private IEnumerator DirectionRoutine()
     {
         while (true)
@@ -336,9 +383,7 @@ public class WindManager : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Periodically selects new wind strengths independently of wind direction.
-    /// </summary>
+    // Periodically selects new wind strengths independently of wind direction
     private IEnumerator StrengthRoutine()
     {
         while (true)
@@ -367,9 +412,7 @@ public class WindManager : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Starts a strength transition without changing the active range.
-    /// </summary>
+    // Starts a strength transition without changing the active range
     private void StartStrengthTransition()
     {
         float targetStrength = Random.Range(
@@ -386,9 +429,7 @@ public class WindManager : MonoBehaviour
             duration);
     }
 
-    /// <summary>
-    /// Starts a strength and range transition from their current values.
-    /// </summary>
+    // Starts a strength and range transition from their current values
     private void StartWindTransition(
         Vector2 targetRange,
         float targetStrength,
@@ -434,9 +475,7 @@ public class WindManager : MonoBehaviour
                 duration));
     }
 
-    /// <summary>
-    /// Smoothly transitions both the active strength range and current strength.
-    /// </summary>
+    // Smoothly transitions both the active strength range and current strength
     private IEnumerator TransitionWindStrength(
         Vector2 startingRange,
         float startingStrength,
@@ -475,12 +514,11 @@ public class WindManager : MonoBehaviour
         strengthTransitionRoutine = null;
     }
 
-    /// <summary>
-    /// Draws a compass and wind direction indicator in the Scene view.
-    /// </summary>
+    // Draws a compass and wind direction indicator in the Scene view
     private void OnDrawGizmos()
     {
-        if (!GizmosOn) return;
+        if (!GizmosOn)
+            return;
 
         Vector3 centre = transform.position + Vector3.up * compassHeight;
 

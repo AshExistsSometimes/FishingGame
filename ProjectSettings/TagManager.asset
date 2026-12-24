@@ -12,11 +12,11 @@ TagManager:
   - Water
   - UI
   - Ground
+  - Boat
+  - Interactable
   - 
-  - 
-  - 
-  - 
-  - 
+  - LocalPlayer
+  - Player
   - 
   - 
   - 
